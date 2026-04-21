@@ -1,0 +1,35 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  object      H;
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      H;
+}
+
+dimensions      [0 0 0 0 0 0 0]; // 无量纲
+internalField   uniform 0.60;     // 初始环境湿度 40%
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 0.55; // 空调吹出的湿润空气
+    }
+
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 0.60;
+        value           uniform 0.60;
+    }
+
+    "wall.*"
+    {
+        type            zeroGradient; // 墙体不吸收水分
+    }
+}

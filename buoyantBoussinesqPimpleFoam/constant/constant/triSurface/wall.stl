@@ -1,0 +1,86 @@
+solid 
+facet normal 1 0 0
+ outer loop
+  vertex 27 0 -72.5
+  vertex 27 8 -72.5
+  vertex 27 8 72.5
+ endloop
+endfacet
+facet normal 1 -0 0
+ outer loop
+  vertex 27 0 -72.5
+  vertex 27 8 72.5
+  vertex 27 0 72.5
+ endloop
+endfacet
+facet normal -0 0 1
+ outer loop
+  vertex 27 0 72.5
+  vertex 27 8 72.5
+  vertex -27 8 72.5
+ endloop
+endfacet
+facet normal -0 0 1
+ outer loop
+  vertex 27 0 72.5
+  vertex -27 8 72.5
+  vertex -27 0 72.5
+ endloop
+endfacet
+facet normal -1 0 0
+ outer loop
+  vertex -27 0 72.5
+  vertex -27 8 72.5
+  vertex -27 8 -72.5
+ endloop
+endfacet
+facet normal -1 0 0
+ outer loop
+  vertex -27 0 72.5
+  vertex -27 8 -72.5
+  vertex -27 0 -72.5
+ endloop
+endfacet
+facet normal -0 -0 -1
+ outer loop
+  vertex -27 0 -72.5
+  vertex -27 8 -72.5
+  vertex 27 8 -72.5
+ endloop
+endfacet
+facet normal -0 0 -1
+ outer loop
+  vertex -27 0 -72.5
+  vertex 27 8 -72.5
+  vertex 27 0 -72.5
+ endloop
+endfacet
+facet normal 0 -1 0
+ outer loop
+  vertex 27 0 72.5
+  vertex -27 0 72.5
+  vertex -27 0 -72.5
+ endloop
+endfacet
+facet normal 0 -1 0
+ outer loop
+  vertex 27 0 72.5
+  vertex -27 0 -72.5
+  vertex 27 0 -72.5
+ endloop
+endfacet
+facet normal 0 1 -0
+ outer loop
+  vertex -27 8 72.5
+  vertex 27 8 72.5
+  vertex 27 8 -72.5
+ endloop
+endfacet
+facet normal 0 1 -0
+ outer loop
+  vertex -27 8 72.5
+  vertex 27 8 -72.5
+  vertex -27 8 -72.5
+ endloop
+endfacet
+endsolid 

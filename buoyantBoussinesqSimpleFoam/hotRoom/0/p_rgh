@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedFluxPressure; // 配合固定速度入口
+        value           uniform 0;
+    }
+
+    outlet
+    {
+        type            totalPressure;
+        p0              uniform 0; // 标准大气压参考值
+        value           uniform 0;
+    }
+
+    // 匹配所有包含 "wall" 的边界（如 wall, walls, wall_1）
+    "wall.*"
+    {
+        type            fixedFluxPressure;
+        value           uniform 0;
+    }
+
+}
+
+
+// ************************************************************************* //

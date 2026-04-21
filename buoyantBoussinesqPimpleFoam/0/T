@@ -1,0 +1,45 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 300; // 初始室温，单位K
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 293; // 空调入风口
+    }
+
+    outlet
+    {
+        type            inletOutlet; // 防止外部空气倒灌
+        inletValue      uniform 300;
+        value           uniform 300;
+    }
+
+  // 匹配所有包含 "wall" 的边界（如 wall, walls, wall_1）
+    "wall.*"
+    {
+      type zeroGradient;
+    }
+
+}
+// ************************************************************************* //

@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      surfaceFeatureExtractDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+inlet.stl       // ← 必须和 constant/triSurface/ 下的文件名完全一致
+{
+    extractionMethod    extractFromSurface;
+    includedAngle       150;
+    subsetFeatures
+    {
+        nonManifoldEdges    no;
+        openEdges           yes;    // 圆柱开口边
+    }
+    writeObj    yes;    // 输出 .obj 文件方便检查
+}
+
+outlet.stl
+{
+    extractionMethod    extractFromSurface;
+    includedAngle       170;
+    subsetFeatures
+    {
+        nonManifoldEdges    no;
+        openEdges           yes;
+    }
+    writeObj    yes;
+}
+
+wall.stl
+{
+    extractionMethod    extractFromSurface;
+    includedAngle       150;
+    subsetFeatures
+    {
+        nonManifoldEdges    no;
+        openEdges           no;
+    }
+    writeObj    yes;
+}
+
+// ************************************************************************* //

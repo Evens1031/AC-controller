@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     buoyantBoussinesqSimpleFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         3600;  //建议设置：2000 - 5000 步。
+
+deltaT          1;  //必须为1
+
+writeControl    runTime; 
+
+writeInterval   100;  //建议设置：200 - 500 步。
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+
+
+//以下为湿度场计算
+functions
+{
+    humiditySimulation
+    {
+        type            scalarTransport;
+        libs            (solverFunctionObjects);
+        enabled         true;
+        
+        field           H;           // 场文件名称，运行后会生成 0.05/H, 0.1/H 等
+        phi             phi;         // 使用当前流场的通量进行对流
+        
+        // 扩散系数：设为常数，约为 2e-5
+        D               2.0e-05;     
+        
+        // 关键设置：跟随求解器主设置进行文件写入
+        writeControl    outputTime;  
+        
+        // 设为 no，表示不使用专门的输运模型，而是使用简单的标量输运
+        schemesField    H;           
+    }
+}
+// ************************************************************************* //
+

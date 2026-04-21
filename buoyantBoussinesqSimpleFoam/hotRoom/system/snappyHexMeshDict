@@ -1,0 +1,181 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+geometry
+{
+    /*geometry.stl
+    {
+        type triSurfaceMesh;
+        name geometry;
+        scale 1;
+    }*/
+
+    wall.stl   { type triSurfaceMesh; name wall;   }
+    inlet.stl  { type triSurfaceMesh; name inlet;  }
+    outlet.stl { type triSurfaceMesh; name outlet; }
+
+    // 在入风口区域设置加密盒子（覆盖所有250个圆柱所在带状区域）
+    inletRefinementZone
+    {
+        type searchableBox;
+        min (-27  5.5  -72.5);   // Y=5.5 ~ 6.5 包住所有入风口
+        max ( 27  7.5   72.5);
+    }
+
+    // 出风口加密盒子（Y=8处长条附近）
+    outletRefinementZone
+    {
+        type searchableBox;
+        min (-1   6.7  -62.5);   // 出风口 X[-1,1] Z[-62,62] 附近
+        max ( 1   7.3   62.5);
+    }
+    ceilingOutletZone
+    {
+        type searchableBox;
+        min (-1  6.8  -62.5);
+        max ( 1  8.0   62.5);
+    }
+     
+};
+        
+        // 在这里添加以下内容
+        castellatedMesh true;  // 是否进行背景网格切割（必须为 true 才能生成初步形状）
+        snap            true;  // 是否将网格贴合到几何表面
+        addLayers       false; // 是否添加边界层（如果没有设置层参数，先设为 false）
+
+
+castellatedMeshControls
+{
+    maxLocalCells    500000;
+    maxGlobalCells   2000000;  // 250个圆柱网格量大，给足空间
+    minRefinementCells 5;
+    nCellsBetweenLevels 3;      // 默认3，增大到4改善圆柱面捕捉质量
+    resolveFeatureAngle 30; 
+
+    features
+    (
+        { file "inlet.eMesh";  level 2; }
+        { file "outlet.eMesh"; level 2; }
+        { file "wall.eMesh";   level 1; }
+    );
+
+    refinementSurfaces
+    {
+        inlet
+        {
+            level (2 2);        // 背景1m → 细化到0.125m → 0.0625m
+                                // 对于R=0.3m圆柱，level4给出~12个点，足够
+            patchInfo { type patch; }
+        }
+        outlet
+        {
+            level (2 2);        // 出风口厚度0.2m，需要level3以上(0.125m<0.2m)
+            patchInfo { type patch; }
+        }
+        wall
+        {
+            level (1 2);
+            patchInfo { type wall; }
+        }
+    }
+
+    refinementRegions
+    {
+        /*// 入风口区域整体预加密（避免snappy在圆柱间产生过大跳跃）
+        inletRefinementZone
+        {
+            mode inside;
+            levels ((1E15 2));  // 区域内统一加密到level2 (0.25m)
+        }
+        // 出风口区域预加密
+        outletRefinementZone
+        {
+            mode inside;
+            levels ((1E15 3));  // 区域内加密到level3 (0.125m)
+        }
+        ceilingOutletZone
+        {
+            mode inside;
+            levels ((1E15 3));   // 加密到level3=0.125m，确保屋顶和outlet不混淆
+        }
+        */
+    }
+    
+    // locationInMesh 必须严格在流体域内，远离任何面
+    locationInMesh (0 4 0);     // 厂房中心，4m高处
+    allowFreeStandingZoneFaces true;
+}
+snapControls
+{
+    nSmoothPatch    3;
+    tolerance       2.0;
+    nSolveIter      100;
+    nRelaxIter      5;
+    nFeatureSnapIter 15;        // 增加迭代次数，改善圆柱捕捉
+    implicitFeatureSnap  false;
+    explicitFeatureSnap  true;
+    multiRegionFeatureSnap true;
+}
+addLayersControls
+{
+    relativeSizes    true;
+    layers
+    {
+        wall   { nSurfaceLayers 3; }
+        inlet  { nSurfaceLayers 2; }
+        outlet { nSurfaceLayers 2; }
+    }
+    expansionRatio      1.2;
+    finalLayerThickness 0.3;
+    minThickness        0.1;
+    nGrow               0;
+    featureAngle        60;
+    nRelaxIter          5;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals      3;
+    nSmoothThickness    10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedialAxisAngle  90;
+    nBufferCellsNoExtrude 0;
+    nLayerIter          50;
+}
+    meshQualityControls
+    {
+    // --- 核心参数，必须包含 ---
+    maxNonOrtho         50;    // 最大非正交度
+    maxBoundarySkewness 20;    // 最大边界偏斜度
+    maxInternalSkewness 3;     // 最大内部偏斜度
+    maxConcave          80;    // 最大凹度
+    minVol              1e-13; // 最小体积
+    minTetQuality       1e-15; // 最小四面体质量
+    minArea             -1;    // 最小面积
+    minTwist            0.02;  // 最小扭曲度
+    minDeterminant      0.001; // 最小行列式值
+    minFaceWeight       0.02;  // 最小面权重系数
+    minVolRatio         0.01;  // 最小体积比
+    minTriangleTwist    -1;    // 最小三角形扭曲
+
+    // --- 迭代控制 ---
+    nSmoothScale        4;
+    errorReduction      0.75;
+    }
+
+
+debug 0;
+
+mergeTolerance 1e-6;
+// ************************************************************************* //
